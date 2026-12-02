@@ -1,29 +1,32 @@
+from fastapi import Request
 from sqlalchemy.ext.asyncio import (
     create_async_engine,
     async_sessionmaker,
     AsyncSession
 )
 
-from app.core.config import settings
+from app.config.setting import ApplicationSettings
 
-DATABASE_URL = (
-    f"postgresql+asyncpg://"
-    f"{settings.DB_USER}:{settings.DB_PASSWORD}"
-    f"@{settings.DB_HOST}:{settings.DB_PORT}/{settings.DB_NAME}"
-)
 
-engine = create_async_engine(
-    DATABASE_URL,
-    echo=True,
-    pool_size=10,
-    max_overflow=20
-)
+def create_session_factory():
+    engine = create_async_engine(
+        ApplicationSettings.database_url,
+        echo=ApplicationSettings.database.pool.echo,
+        pool_size=ApplicationSettings.database.pool.size,
+        max_overflow=ApplicationSettings.database.pool.max_overflow
+    )
 
-SessionFactory = async_sessionmaker(
-    bind=engine,
-    class_=AsyncSession,
-    expire_on_commit=False
-)
-async def get_session():
-    async with SessionFactory() as session:
+    session_factory = async_sessionmaker(
+        bind=engine,
+        class_=AsyncSession,
+        expire_on_commit=False
+    )
+
+    return engine, session_factory
+
+
+async def get_session(request: Request):
+    session_factory = request.app.state.session_factory
+
+    async with session_factory() as session:
         yield session

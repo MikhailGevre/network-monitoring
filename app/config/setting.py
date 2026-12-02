@@ -1,5 +1,22 @@
+
+from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
+
+
+class PingSettings(BaseModel):
+    count: int = Field(default=1, ge=1)
+    timeout: float = Field(default=2.0, gt=0)
+    privileged: bool = False
+
+
+class MonitoringSettings(BaseModel):
+    ping: PingSettings
+    concurrency: int = Field(default=100, ge=1)
+
+
+class ApplicationSettings(BaseModel):
+    monitoring: MonitoringSettings
 
 
 class Settings(BaseSettings):
@@ -11,7 +28,8 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(
         env_file=".env",
-        env_file_encoding="utf-8"
+        env_file_encoding="utf-8",
+        extra="ignore"
     )
 
     @property
@@ -24,6 +42,3 @@ class Settings(BaseSettings):
             port=self.DB_PORT,
             database=self.DB_NAME
         ).render_as_string(hide_password=False)
-
-
-settings = Settings()
