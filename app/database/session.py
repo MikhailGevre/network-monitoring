@@ -5,15 +5,17 @@ from sqlalchemy.ext.asyncio import (
     AsyncSession
 )
 
-from app.config.setting import ApplicationSettings
+from app.config.setting import settings, application_settings
 
 
 def create_session_factory():
+    pool = application_settings.database.pool
+
     engine = create_async_engine(
-        ApplicationSettings.database_url,
-        echo=ApplicationSettings.database.pool.echo,
-        pool_size=ApplicationSettings.database.pool.size,
-        max_overflow=ApplicationSettings.database.pool.max_overflow
+        settings.database_url,
+        echo=pool.echo,
+        pool_size=pool.size,
+        max_overflow=pool.max_overflow
     )
 
     session_factory = async_sessionmaker(

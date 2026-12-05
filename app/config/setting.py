@@ -1,5 +1,9 @@
 
-from pydantic import BaseModel, Field
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -15,8 +19,26 @@ class MonitoringSettings(BaseModel):
     concurrency: int = Field(default=100, ge=1)
 
 
+class DatabasePoolSettings(BaseModel):
+    size: int = Field(default=10, ge=1)
+    max_overflow: int = Field(default=20, ge=0)
+    echo: bool = False
+
+
+class DatabaseSettings(BaseModel):
+    pool: DatabasePoolSettings
+
+
+class JwtSettings(BaseModel):
+    algorithm: Literal["HS256"] = "HS256"
+    access_token_expire_minutes: int = Field(default=30, ge=1)
+    refresh_token_expire_days: int = Field(default=7, ge=1)
+
+
 class ApplicationSettings(BaseModel):
     monitoring: MonitoringSettings
+    database: DatabaseSettings
+    jwt: JwtSettings
 
 
 class Settings(BaseSettings):
@@ -25,6 +47,7 @@ class Settings(BaseSettings):
     DB_NAME: str
     DB_USER: str
     DB_PASSWORD: str
+    JWT_SECRET_KEY: SecretStr = Field(min_length=32)
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -42,3 +65,16 @@ class Settings(BaseSettings):
             port=self.DB_PORT,
             database=self.DB_NAME
         ).render_as_string(hide_password=False)
+
+
+def load_application_settings() -> ApplicationSettings:
+    config_path = Path(__file__).resolve().parents[2] / "application.yaml"
+
+    with config_path.open("r", encoding="utf-8") as file:
+        config_data = yaml.safe_load(file)
+
+    return ApplicationSettings.model_validate(config_data)
+
+
+settings = Settings()
+application_settings = load_application_settings()

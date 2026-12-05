@@ -1,32 +1,27 @@
 from datetime import datetime
+from uuid import UUID
 
-from sqlalchemy import (
-    Integer,
-    String,
-    DateTime,
-    ForeignKey,
-    CheckConstraint,
-    func
-)
+from sqlalchemy import DateTime, Enum, ForeignKey, Integer, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.base import Base
+from app.model.device_status import DeviceStatus
 
 
 class DeviceStatusHistory(Base):
     __tablename__ = "devices_status_history"
 
-    __table_args__ = (
-        CheckConstraint("new_status IN ('UP', 'DOWN')", name="check_new_status"),
-        CheckConstraint("old_status IS NULL OR old_status IN ('UP', 'DOWN')", name="check_old_status"),
-    )
-
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
 
-    device_id: Mapped[int] = mapped_column(Integer, ForeignKey("devices.id", ondelete="CASCADE"), nullable=False)
+    device_uuid: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("devices.uuid", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
 
-    old_status: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    old_status: Mapped[DeviceStatus | None] = mapped_column(Enum(DeviceStatus, name="device_status"), nullable=True)
 
-    new_status: Mapped[str] = mapped_column(String(16), nullable=False)
+    new_status: Mapped[DeviceStatus] = mapped_column(Enum(DeviceStatus, name="device_status"), nullable=False)
 
     changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)

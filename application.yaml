@@ -1,0 +1,17 @@
+monitoring:
+  ping:
+    count: 1
+    timeout: 2
+    privileged: false
+  concurrency: 100
+
+database:
+  pool:
+    size: 10
+    max_overflow: 20
+    echo: false
+
+jwt:
+  algorithm: "HS256"
+  access_token_expire_minutes: 30
+  refresh_token_expire_days: 7
