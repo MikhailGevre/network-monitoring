@@ -39,9 +39,7 @@ class MonitoringService:
                 response_time=response_time
             )
 
-            update_data = {
-                "dt_last_poll": now
-            }
+            update_data: dict[str, datetime | DeviceStatus] = {"dt_last_poll": now}
 
             if status == DeviceStatus.UP:
                 update_data["dt_last_success"] = now

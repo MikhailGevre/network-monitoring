@@ -1,4 +1,3 @@
-
 services:
   postgres:
     image: postgres:17
@@ -17,6 +16,22 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
+  app:
+    build: .
+    container_name: network-monitoring-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${DB_USER}:${DB_PASSWORD}@postgres:5432/${DB_NAME}
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    cap_add:
+      - NET_RAW
 
 volumes:
   postgres_data:

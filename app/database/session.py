@@ -1,11 +1,12 @@
-from fastapi import Request
+from typing import Any, AsyncGenerator
+
 from sqlalchemy.ext.asyncio import (
-    create_async_engine,
+    AsyncSession,
     async_sessionmaker,
-    AsyncSession
+    create_async_engine,
 )
 
-from app.config.setting import settings, application_settings
+from app.config.setting import application_settings, settings
 
 
 def create_session_factory():
@@ -15,20 +16,28 @@ def create_session_factory():
         settings.database_url,
         echo=pool.echo,
         pool_size=pool.size,
-        max_overflow=pool.max_overflow
+        max_overflow=pool.max_overflow,
     )
 
     session_factory = async_sessionmaker(
         bind=engine,
         class_=AsyncSession,
-        expire_on_commit=False
+        expire_on_commit=False,
     )
 
     return engine, session_factory
 
 
-async def get_session(request: Request):
-    session_factory = request.app.state.session_factory
+engine, async_session_maker = create_session_factory()
 
-    async with session_factory() as session:
-        yield session
+
+async def get_session() -> AsyncGenerator[AsyncSession | Any, Any]:
+    async with async_session_maker() as session:
+        try:
+            yield session
+            await session.commit()
+        except Exception:
+            await session.rollback()
+            raise
+        finally:
+            await session.close()

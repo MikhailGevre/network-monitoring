@@ -23,5 +23,5 @@ class UserResponse(BaseModel):
     login: str
     fio: str
     status: int
-    created_at: datetime
-    updated_at: datetime
+    dt_created: datetime
+    dt_updated: datetime

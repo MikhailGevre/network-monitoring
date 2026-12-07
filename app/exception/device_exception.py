@@ -3,3 +3,6 @@ class DeviceNotFoundError(Exception):
 
 class DeviceAlreadyExistsError(Exception):
     pass
+
+class InvalidIpAddressError(Exception):
+    pass

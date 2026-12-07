@@ -31,6 +31,8 @@ class Device(Base):
 
     poll_interval: Mapped[int] = mapped_column(Integer, nullable=False, default=30, server_default="30")
 
+    is_monitoring: Mapped[bool] = mapped_column(nullable=False,default=True,server_default="true")
+
     dt_created: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
     dt_updated: Mapped[datetime] = mapped_column(

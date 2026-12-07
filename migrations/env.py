@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from app.config.setting import settings
 from app.database.base import Base
+import app.model
 
 config = context.config
 

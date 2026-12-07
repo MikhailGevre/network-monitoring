@@ -15,11 +15,13 @@ class DeviceStatusHistoryRepository:
     async def save_status_change(
             self,
             device_uuid: UUID,
-            old_status: DeviceStatus | None, new_status: DeviceStatus) -> DeviceStatusHistory:
+            old_status: DeviceStatus | None,
+            new_status: DeviceStatus,
+    ) -> DeviceStatusHistory:
         history = DeviceStatusHistory(
             device_uuid=device_uuid,
-            old_status=old_status.value if old_status else None,
-            new_status=new_status.value
+            old_status=old_status,
+            new_status=new_status,
         )
 
         self.session.add(history)
@@ -28,18 +30,27 @@ class DeviceStatusHistoryRepository:
 
         return history
 
-    async def get_history_by_device(self,
-                                    device_uuid: UUID,
-                                    offset: int = 0, limit: int = 100) -> list[DeviceStatusHistory]:
-        result = await self.session.execute(
-            select(DeviceStatusHistory)
-            .where(DeviceStatusHistory.device_uuid == device_uuid)
-            .order_by(
-                desc(DeviceStatusHistory.changed_at),
-                desc(DeviceStatusHistory.id)
-            )
+    async def get_events(
+            self,
+            device_uuid: UUID | None = None,
+            status_filter: DeviceStatus | None = None,
+            offset: int = 0,
+            limit: int = 100,
+    ) -> list[DeviceStatusHistory]:
+        stmt = select(DeviceStatusHistory)
+
+        if device_uuid is not None:
+            stmt = stmt.where(DeviceStatusHistory.device_uuid == device_uuid)
+
+        if status_filter is not None:
+            stmt = stmt.where(DeviceStatusHistory.new_status == status_filter)
+
+        stmt = (
+            stmt
+            .order_by(desc(DeviceStatusHistory.created_at), desc(DeviceStatusHistory.uuid))
             .offset(offset)
             .limit(limit)
         )
 
+        result = await self.session.execute(stmt)
         return list(result.scalars().all())

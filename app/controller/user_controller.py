@@ -6,8 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database.session import get_session
 from app.schema.user_schema import UserCreate, UserUpdate, UserResponse
 from app.service.user_service import UserService
+from app.dependency.auth import get_current_user
 
-router = APIRouter(prefix="/users", tags=["Users"])
+router = APIRouter(prefix="/users", tags=["Users"], dependencies=[Depends(get_current_user)])
 
 
 @router.post("/", response_model=UserResponse, status_code=status.HTTP_201_CREATED)

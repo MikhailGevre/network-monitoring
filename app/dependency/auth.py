@@ -1,41 +1,40 @@
-
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt.exceptions import InvalidTokenError
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.model.user import User
+from app.database.session import get_session
 from app.repository.user_repository import UserRepository
 from app.service.jwt_service import JwtService
 
-
-bearer_scheme = HTTPBearer(auto_error=False)
+security = HTTPBearer()
 
 
 async def get_current_user(
-        request: Request,
-        credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme)
-) -> User:
+        credentials: HTTPAuthorizationCredentials = Depends(security),
+        session: AsyncSession = Depends(get_session),
+):
 
-    unauthorized = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Invalid or missing authentication token",
-        headers={"WWW-Authenticate": "Bearer"}
-    )
-
-    if credentials is None or credentials.scheme.lower() != "bearer":
-        raise unauthorized
+    token = credentials.credentials
+    jwt_service = JwtService()
 
     try:
-        user_uuid = JwtService().decode_access_token(credentials.credentials)
+        user_uuid = jwt_service.decode_access_token(token)
     except InvalidTokenError:
-        raise unauthorized
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
-    session_factory = request.app.state.session_factory
-
-    async with session_factory() as session:
-        user = await UserRepository(session).get_by_uuid(user_uuid)
+    repository = UserRepository(session)
+    user = await repository.get_by_uuid(user_uuid)
 
     if user is None:
-        raise unauthorized
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
     return user

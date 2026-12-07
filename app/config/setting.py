@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     DB_USER: str
     DB_PASSWORD: str
     JWT_SECRET_KEY: SecretStr = Field(min_length=32)
+    INIT_ADMIN_LOGIN: str
+    INIT_ADMIN_PASSWORD: str
+    INIT_ADMIN_FIO: str
 
     model_config = SettingsConfigDict(
         env_file=".env",

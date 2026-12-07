@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.model.user import User
+from typing import Any
 
 
 class UserRepository:
@@ -32,13 +33,13 @@ class UserRepository:
     async def get_all(self, offset: int = 0, limit: int = 100) -> list[User]:
         result = await self.session.execute(
             select(User)
-            .order_by(User.created_at.desc())
+            .order_by(User.dt_created.desc())
             .offset(offset)
             .limit(limit)
         )
         return list(result.scalars().all())
 
-    async def update(self, user: User, data: dict) -> User:
+    async def update(self, user: User, data: dict[str, Any]) -> User:
         for key, value in data.items():
             setattr(user, key, value)
 

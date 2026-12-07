@@ -1,4 +1,3 @@
-
 from typing import Any
 from uuid import UUID
 
@@ -6,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.model.device import Device
+from app.model.device_status import DeviceStatus
 
 
 class DeviceRepository:
@@ -31,9 +31,26 @@ class DeviceRepository:
         )
         return result.scalar_one_or_none()
 
-    async def get_all(self, offset: int = 0, limit: int = 100) -> list[Device]:
+    async def get_all(self, offset: int = 0, limit: int = 100, status_filter: DeviceStatus | None = None,
+                      search: str | None = None,
+                      ) -> list[Device]:
+        stmt = select(Device).order_by(Device.dt_created.desc())
+
+        if status_filter is not None:
+            stmt = stmt.where(Device.status == status_filter)
+
+        if search:
+            stmt = stmt.where(Device.ip_address.ilike(f"%{search}%"))
+
+        stmt = stmt.offset(offset).limit(limit)
+
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
+
+    async def get_monitoring_devices(self, offset: int = 0, limit: int = 100) -> list[Device]:
         result = await self.session.execute(
             select(Device)
+            .where(Device.is_monitoring == True)
             .order_by(Device.dt_created.desc())
             .offset(offset)
             .limit(limit)
