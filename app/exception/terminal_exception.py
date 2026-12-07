@@ -8,3 +8,6 @@ class TerminalAlreadyExistsError(Exception):
 
 class DeviceNotFoundError(Exception):
     pass
+
+class TerminalBatchValidationError(Exception):
+    pass

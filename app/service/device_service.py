@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.exception.device_exception import (
     DeviceAlreadyExistsError,
-    DeviceNotFoundError
+    DeviceNotFoundError, DeviceBatchValidationError
 )
 from app.model.device import Device
 from app.model.device_status import DeviceStatus
@@ -26,6 +26,27 @@ class DeviceService:
         device = Device(ip_address=ip_address, description=description, poll_interval=poll_interval)
 
         return await self.repository.create(device)
+
+    async def create_devices_batch(self, devices_data: list[dict]) -> list[Device]:
+        ip_addresses = [d["ip_address"] for d in devices_data]
+        if len(ip_addresses) != len(set(ip_addresses)):
+            raise DeviceBatchValidationError("Duplicate IP addresses within the batch")
+
+        for ip in ip_addresses:
+            if await self.repository.exists_by_ip(ip):
+                raise DeviceBatchValidationError(f"Device with IP {ip} already exists")
+
+        created_devices = []
+        for data in devices_data:
+            device = Device(
+                ip_address=data["ip_address"],
+                description=data.get("description"),
+                poll_interval=data.get("poll_interval", 30),
+            )
+            device = await self.repository.create(device)
+            created_devices.append(device)
+
+        return created_devices
 
     async def get_device(self, device_uuid: UUID) -> Device:
 

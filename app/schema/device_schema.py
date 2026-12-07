@@ -39,6 +39,8 @@ class DeviceUpdate(BaseModel):
             raise ValueError("Invalid IP address format") from e
         return value
 
+class DeviceBatchCreate(BaseModel):
+    devices: list[DeviceCreate] = Field(min_length=1, max_length=100)
 
 class DeviceResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)

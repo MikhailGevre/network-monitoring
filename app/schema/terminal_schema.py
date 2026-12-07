@@ -34,6 +34,9 @@ class TerminalUpdate(BaseModel):
             raise ValueError("Invalid MAC address format. Expected format: XX:XX:XX:XX:XX:XX")
         return value.upper()
 
+class TerminalBatchCreate(BaseModel):
+    terminals: list[TerminalCreate] = Field(min_length=1, max_length=100)
+
 
 class TerminalResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)

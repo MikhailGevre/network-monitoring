@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, Enum, Float, ForeignKey, Uuid, func
+from sqlalchemy import DateTime, Enum, Float, ForeignKey, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.base import Base

@@ -5,9 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database.session import get_session
 from app.dependency.auth import get_current_user
-from app.schema.terminal_schema import TerminalCreate, TerminalResponse, TerminalUpdate
+from app.schema.terminal_schema import TerminalCreate, TerminalResponse, TerminalUpdate, TerminalBatchCreate
 from app.service.terminal_service import TerminalService
-
 
 router = APIRouter(tags=["Terminals"], dependencies=[Depends(get_current_user)])
 
@@ -17,6 +16,11 @@ async def create_terminal(request: TerminalCreate, session: AsyncSession = Depen
     service = TerminalService(session)
     return await service.create_terminal(request.device_uuid, request.mac, request.model)
 
+
+@router.post("/terminals/batch", response_model=list[TerminalResponse], status_code=status.HTTP_201_CREATED, )
+async def create_terminals_batch(request: TerminalBatchCreate, session: AsyncSession = Depends(get_session), ):
+    service = TerminalService(session)
+    return await service.create_terminals_batch([t.model_dump() for t in request.terminals])
 
 @router.get("/terminals", response_model=list[TerminalResponse])
 async def get_terminals(

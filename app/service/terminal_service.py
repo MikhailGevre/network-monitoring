@@ -4,7 +4,8 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.exception.device_exception import DeviceNotFoundError
-from app.exception.terminal_exception import TerminalAlreadyExistsError, TerminalNotFoundError
+from app.exception.terminal_exception import TerminalAlreadyExistsError, TerminalNotFoundError, \
+    TerminalBatchValidationError
 from app.model.terminal import Terminal
 from app.repository.device_repository import DeviceRepository
 from app.repository.terminal_repository import TerminalRepository
@@ -32,6 +33,33 @@ class TerminalService:
         )
 
         return await self.repository.create(terminal)
+
+    async def create_terminals_batch(self, terminals_data: list[dict]) -> list[Terminal]:
+        mac_addresses = [t["mac"] for t in terminals_data]
+        if len(mac_addresses) != len(set(mac_addresses)):
+            raise TerminalBatchValidationError("Duplicate MAC addresses within the batch")
+
+        device_uuids = {t["device_uuid"] for t in terminals_data}
+        for device_uuid in device_uuids:
+            device = await self.device_repository.get_by_uuid(device_uuid)
+            if device is None:
+                raise TerminalBatchValidationError(f"Device with UUID {device_uuid} not found")
+
+        for mac in mac_addresses:
+            if await self.repository.exists_by_mac(mac):
+                raise TerminalBatchValidationError(f"Terminal with MAC {mac} already exists")
+
+        created_terminals = []
+        for data in terminals_data:
+            terminal = Terminal(
+                device_uuid=data["device_uuid"],
+                mac=data["mac"],
+                model=data["model"],
+            )
+            terminal = await self.repository.create(terminal)
+            created_terminals.append(terminal)
+
+        return created_terminals
 
     async def get_terminal(self, terminal_uuid: UUID) -> Terminal:
         terminal = await self.repository.get_by_uuid(terminal_uuid)

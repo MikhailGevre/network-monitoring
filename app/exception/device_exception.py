@@ -6,3 +6,6 @@ class DeviceAlreadyExistsError(Exception):
 
 class InvalidIpAddressError(Exception):
     pass
+
+class DeviceBatchValidationError(Exception):
+    pass

@@ -18,61 +18,74 @@ Backend-сервис системы мониторинга сетевого об
 ## Структура проекта
 network-monitoring/<br>
 ├── app/<br>
-│ ├── config/ # Конфигурация приложения<br>
-│ │ └── setting.py<br>
-│ ├── database/ # Подключение к БД, базовый класс<br>
-│ │ ├── base.py<br>
-│ │ └── session.py<br>
-│ ├── dependency/ # FastAPI-зависимости (auth)<br>
-│ │ └── auth.py<br>
-│ ├── exception/ # Пользовательские исключения<br>
-│ │ ├── auth_exception.py<br>
-│ │ ├── device_exception.py<br>
-│ │ ├── terminal_exception.py<br>
-│ │ └── user_exception.py<br>
-│ ├── model/ # SQLAlchemy-модели<br>
-│ │ ├── device.py<br>
-│ │ ├── device_status.py<br>
-│ │ ├── device_status_history.py<br>
-│ │ ├── monitoring_check.py<br>
-│ │ ├── terminal.py<br>
-│ │ └── user.py<br>
-│ ├── repository/ # Слой работы с БД<br>
-│ │ ├── device_repository.py<br>
-│ │ ├── device_status_history_repository.py<br>
-│ │ ├── monitoring_check_repository.py<br>
-│ │ ├── terminal_repository.py<br>
-│ │ └── user_repository.py<br>
-│ ├── router/ # HTTP-роутеры<br>
-│ │ ├── auth_router.py<br>
-│ │ ├── device_router.py<br>
-│ │ ├── event_router.py<br>
-│ │ ├── terminal_router.py<br>
-│ │ └── user_router.py<br>
-│ ├── schema/ # Pydantic-схемы<br>
-│ │ ├── auth_schema.py<br>
-│ │ ├── device_schema.py<br>
-│ │ ├── monitoring_schema.py<br>
-│ │ ├── terminal_schema.py<br>
-│ │ └── user_schema.py<br>
-│ ├── service/ # Бизнес-логика<br>
-│ │ ├── auth_service.py<br>
-│ │ ├── device_service.py<br>
-│ │ ├── jwt_service.py<br>
-│ │ ├── monitoring_query_service.py<br>
-│ │ ├── monitoring_scheduler.py<br>
-│ │ ├── monitoring_service.py<br>
-│ │ ├── ping_service.py<br>
-│ │ ├── terminal_service.py<br>
-│ │ └── user_service.py<br>
-│ └── main.py # Точка входа FastAPI<br>
-├── migrations/ # Миграции Alembic<br>
-├── docker-compose.yaml<br>
-├── Dockerfile<br>
-├── requirements.txt<br>
-├── alembic.ini<br>
-├── application.yaml<br>
-└── .env.example<br>
+│   ├── config/                              # Конфигурация приложения<br>
+│   │   └── setting.py<br>
+│   ├── database/                            # Подключение к БД, базовый класс<br>
+│   │   ├── base.py<br>
+│   │   └── session.py<br>
+│   ├── dependency/                          # FastAPI-зависимости (auth)<br>
+│   │   └── auth.py<br>
+│   ├── exception/                           # Пользовательские исключения<br>
+│   │   ├── auth_exception.py<br>
+│   │   ├── device_exception.py<br>
+│   │   ├── terminal_exception.py<br>
+│   │   └── user_exception.py<br>
+│   ├── model/                               # SQLAlchemy-модели<br>
+│   │   ├── device.py<br>
+│   │   ├── device_status.py<br>
+│   │   ├── device_status_history.py<br>
+│   │   ├── monitoring_check.py<br>
+│   │   ├── terminal.py<br>
+│   │   └── user.py<br>
+│   ├── repository/                          # Слой работы с БД<br>
+│   │   ├── device_repository.py<br>
+│   │   ├── device_status_history_repository.py<br>
+│   │   ├── monitoring_check_repository.py<br>
+│   │   ├── terminal_repository.py<br>
+│   │   └── user_repository.py<br>
+│   ├── router/                              # HTTP-роутеры<br>
+│   │   ├── auth_router.py<br>
+│   │   ├── device_router.py<br>
+│   │   ├── event_router.py<br>
+│   │   ├── terminal_router.py<br>
+│   │   └── user_router.py<br>
+│   ├── schema/                              # Pydantic-схемы<br>
+│   │   ├── auth_schema.py<br>
+│   │   ├── device_schema.py<br>
+│   │   ├── monitoring_schema.py<br>
+│   │   ├── terminal_schema.py<br>
+│   │   └── user_schema.py<br>
+│   ├── scripts/                             # Служебные скрипты<br>
+│   │   ├── create_admin.py                  # Создание первого администратора<br>
+│   │   └── seed_devices.py                  # Генерация тестовых данных<br>
+│   ├── service/                             # Бизнес-логика<br>
+│   │   ├── auth_service.py<br>
+│   │   ├── device_service.py<br>
+│   │   ├── jwt_service.py<br>
+│   │   ├── monitoring_query_service.py<br>
+│   │   ├── monitoring_scheduler.py<br>
+│   │   ├── monitoring_service.py<br>
+│   │   ├── ping_service.py<br>
+│   │   ├── terminal_service.py<br>
+│   │   └── user_service.py<br>
+│   ├── tests/                               # Автоматические тесты (pytest)<br>
+│   │   ├── conftest.py                      # Фикстуры (testcontainers, клиент, auth)<br>
+│   │   ├── test_auth.py                     # Тесты авторизации<br>
+│   │   ├── test_devices.py                  # Тесты устройств<br>
+│   │   └── test_terminals.py                # Тесты терминалов<br>
+│   └── main.py                              # Точка входа FastAPI<br>
+├── migrations/                              # Миграции Alembic<br>
+│   ├── versions/<br>
+│   └── env.py<br>
+├── docker-compose.yaml                      # Оркестрация контейнеров<br>
+├── Dockerfile                               # Сборка образа приложения<br>
+├── requirements.txt                         # Зависимости Python<br>
+├── alembic.ini                              # Конфигурация Alembic<br>
+├── application.yaml                         # Конфигурация приложения<br>
+├── pytest.ini                               # Конфигурация pytest<br>
+├── README.md                                # Документация проекта<br>
+├── .env.example                             # Шаблон переменных окружения<br>
+└── .gitignore                               # Исключения для Git<br>
 
 
 ## Архитектура
@@ -143,8 +156,17 @@ cd network-monitoring
 ```bash
   docker-compose exec app python -m app.script.create_admin
 ```
-6. Проверить работу API и Swagger
+6. Создать тестовые данные (опционально)
+```bash
+  docker-compose exec app python -m app.script.seed_devices
+```
+7. Проверить работу API и Swagger
 curl http://localhost:8000/docs
+
+8. Запустить автоматические тесты
+```bash
+  docker-compose exec app pytest -v
+```
 
 ### Вариант 2: Локальный запуск
 1. Создать виртуальное окружение
@@ -176,11 +198,23 @@ curl http://localhost:8000/docs
 ```bash
   python -m app.script.create_admin
 ```
-7. Запустить приложение
+7. Создать тестовые данные для проверки мониторинга
+```bash
+  python -m app.script.seed_devices
+```
+Скрипт создаст 5 устройств (3 доступных, 2 недоступных) и 5 терминалов.<br>
+Через 30-60 секунд планировщик начнёт собирать статистику.
+
+8. Запустить приложение
 ```bash
   uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
-8. Проверить работу API и Swagger curl http://localhost:8000/docs
+9. Проверить работу API и Swagger curl http://localhost:8000/docs
+
+10. Запуск тестов
+```bash
+  pytest -v
+```
 
 ### Особенности запуска
 
