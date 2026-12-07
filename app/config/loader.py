@@ -6,7 +6,7 @@ import yaml
 from app.config.setting import (ApplicationSettings,Settings)
 
 
-CONFIG_PATH = Path(__file__).with_name("application.yaml")
+CONFIG_PATH = Path(__file__).resolve().parents[2] / "application.yaml"
 
 
 def load_application_settings(path: Path = CONFIG_PATH) -> ApplicationSettings:
